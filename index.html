@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InferLoom StreamX - Premium IPTV Service</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #e50914;
+            --primary-dark: #b2070f;
+            --secondary: #564d4d;
+            --accent: #00ff88;
+            --dark-bg: #0f0f0f;
+            --darker-bg: #060606;
+            --card-bg: #1a1a1a;
+            --text-light: #ffffff;
+            --text-gray: #b3b3b3;
+            --border-dark: #2a2a2a;
+            --gradient-1: linear-gradient(135deg, #e50914, #ff6b6b);
+            --gradient-2: linear-gradient(135deg, #667eea, #764ba2);
+            --gradient-3: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            text-align: center;
+        }
+
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 4px;
+            background: var(--border-dark);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--gradient-1);
+            animation: loadProgress 2s ease forwards;
+        }
+
+        @keyframes loadProgress {
+            to { width: 100%; }
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 5%;
+            transition: all 0.3s ease;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+        }
+
+        .navbar.scrolled {
+            background: var(--darker-bg);
+            padding: 1rem 5%;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            font-size: 0.9rem;
+            display: block;
+            color: var(--text-gray);
+            -webkit-text-fill-color: var(--text-gray);
+            text-transform: none;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-btn {
+            background: var(--gradient-1);
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600 !important;
+        }
+
+        .nav-btn::after {
+            display: none !important;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(229, 9, 20, 0.4);
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), 
+                        url('https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            padding: 0 5%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, transparent 0%, var(--dark-bg) 100%);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: var(--gradient-1);
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title span {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 5px 20px rgba(229, 9, 20, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(229, 9, 20, 0.5);
+        }
+
+        .btn-outline {
+            border: 2px solid rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(229, 9, 20, 0.1);
+        }
+
+        /* Category Tabs */
+        .categories {
+            padding: 5rem 5%;
+            background: var(--darker-bg);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .section-title span {
+            color: var(--primary);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.5rem 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-dark);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab:hover, .tab.active {
+            background: var(--gradient-1);
+            border-color: transparent;
+        }
+
+        /* Channels Grid */
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .channel-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .channel-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(229, 9, 20, 0.3);
+        }
+
+        .channel-thumbnail {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+        }
+
+        .channel-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .channel-card:hover .channel-thumbnail img {
+            transform: scale(1.1);
+        }
+
+        .channel-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .channel-card:hover .channel-overlay {
+            opacity: 1;
+        }
+
+        .channel-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--gradient-1);
+            padding: 0.2rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .channel-info {
+            padding: 1rem;
+        }
+
+        .channel-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .channel-category {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        /* Featured Section */
+        .featured {
+            padding: 5rem 5%;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(229,9,20,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .featured-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .featured-content h2 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .featured-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .featured-list li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-gray);
+        }
+
+        .featured-list li i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .featured-image {
+            position: relative;
+        }
+
+        .featured-image img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(229, 9, 20, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(229, 9, 20, 0);
+            }
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 5rem 5%;
+            background: var(--darker-bg);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .pricing-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid var(--border-dark);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(229, 9, 20, 0.2);
+        }
+
+        .pricing-card.popular::before {
+            content: 'MOST POPULAR';
+            position: absolute;
+            top: 1rem;
+            right: -2rem;
+            background: var(--gradient-1);
+            padding: 0.3rem 3rem;
+            transform: rotate(45deg);
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .pricing-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2rem;
+        }
+
+        .pricing-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-price {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .pricing-price span {
+            font-size: 1rem;
+            color: var(--text-gray);
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin: 2rem 0;
+        }
+
+        .pricing-features li {
+            margin-bottom: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        .pricing-features i {
+            color: var(--primary);
+            margin-right: 0.5rem;
+        }
+
+        .pricing-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 50px;
+            background: var(--gradient-1);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(229, 9, 20, 0.4);
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 5rem 5%;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+        }
+
+        .testimonials-slider {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            scrollbar-width: none;
+        }
+
+        .testimonials-slider::-webkit-scrollbar {
+            display: none;
+        }
+
+        .testimonial-card {
+            min-width: 350px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--border-dark);
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            border-color: var(--primary);
+        }
+
+        .testimonial-rating {
+            color: #ffc107;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-text {
+            color: var(--text-gray);
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .author-info h4 {
+            font-weight: 600;
+        }
+
+        .author-info p {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        /* Devices Section */
+        .devices {
+            padding: 5rem 5%;
+            background: var(--darker-bg);
+            text-align: center;
+        }
+
+        .devices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .device-item {
+            transition: transform 0.3s ease;
+        }
+
+        .device-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .device-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .device-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .device-desc {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--darker-bg);
+            padding: 3rem 5% 1rem;
+            border-top: 1px solid var(--border-dark);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-col ul li a {
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-dark);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            width: 90%;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            transform: scale(0.7);
+            transition: all 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-gray);
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--primary);
+        }
+
+        .modal-video {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: var(--darker-bg);
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-title {
+                font-size: 4rem;
+            }
+
+            .featured-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .testimonial-card {
+                min-width: 280px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader">
+            <div class="loader-logo">INFERLOOM</div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                INFERLOOM
+                <span>STREAMX</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#channels">Channels</a>
+                <a href="#movies">Movies</a>
+                <a href="#series">Series</a>
+                <a href="#sports">Sports</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#" class="nav-btn">Get Started</a>
+            </div>
+            <div class="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="hero-badge">🎬 20,000+ LIVE CHANNELS</span>
+            <h1 class="hero-title">
+                Unlimited <span>Entertainment</span><br>
+                At Your Fingertips
+            </h1>
+            <p class="hero-subtitle">
+                Watch live TV, movies, series, and sports from around the world. No contracts, no hidden fees.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number">20K+</div>
+                    <div class="stat-label">Live Channels</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">80K+</div>
+                    <div class="stat-label">Movies & Series</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Support</div>
+                </div>
+            </div>
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-play"></i> Start Watching
+                </a>
+                <a href="#" class="btn btn-outline">
+                    <i class="fas fa-list"></i> View Channels
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories" id="channels">
+        <div class="section-header">
+            <h2 class="section-title">
+                Popular <span>Channels</span>
+            </h2>
+            <div class="category-tabs">
+                <div class="tab active">All</div>
+                <div class="tab">Sports</div>
+                <div class="tab">Movies</div>
+                <div class="tab">News</div>
+                <div class="tab">Kids</div>
+                <div class="tab">Music</div>
+            </div>
+        </div>
+
+        <div class="channels-grid">
+            <!-- Channel Cards -->
+            <div class="channel-card">
+                <div class="channel-thumbnail">
+                    <img src="https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=400&q=80" alt="Sports Channel">
+                    <div class="channel-overlay">
+                        <i class="fas fa-play"></i> Watch Live
+                    </div>
+                    <div class="channel-badge">Live</div>
+                </div>
+                <div class="channel-info">
+                    <div class="channel-name">Sports 24/7</div>
+                    <div class="channel-category">Sports • HD</div>
+                </div>
+            </div>
+
+            <div class="channel-card">
+                <div class="channel-thumbnail">
+                    <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=400&q=80" alt="Movies Channel">
+                    <div class="channel-overlay">
+                        <i class="fas fa-play"></i> Watch Live
+                    </div>
+                    <div class="channel-badge">4K</div>
+                </div>
+                <div class="channel-info">
+                    <div class="channel-name">Cinema World</div>
+                    <div class="channel-category">Movies • 4K</div>
+                </div>
+            </div>
+
+            <div class="channel-card">
+                <div class="channel-thumbnail">
+                    <img src="https://images.unsplash.com/photo-1495020689064-9584e5395d1b?auto=format&fit=crop&w=400&q=80" alt="News Channel">
+                    <div class="channel-overlay">
+                        <i class="fas fa-play"></i> Watch Live
+                    </div>
+                </div>
+                <div class="channel-info">
+                    <div class="channel-name">Global News</div>
+                    <div class="channel-category">News • HD</div>
+                </div>
+            </div>
+
+            <div class="channel-card">
+                <div class="channel-thumbnail">
+                    <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=400&q=80" alt="Music Channel">
+                    <div class="channel-overlay">
+                        <i class="fas fa-play"></i> Watch Live
+                    </div>
+                    <div class="channel-badge">Live</div>
+                </div>
+                <div class="channel-info">
+                    <div class="channel-name">Music Hits</div>
+                    <div class="channel-category">Music • HD</div>
+                </div>
+            </div>
+
+            <div class="channel-card">
+                <div class="channel-thumbnail">
+                    <img src="https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=400&q=80" alt="Kids Channel">
+                    <div class="channel-overlay">
+                        <i class="fas fa-play"></i> Watch Live
+                    </div>
+                </div>
+                <div class="channel-info">
+                    <div class="channel-name">Kids Zone</div>
+                    <div class="channel-category">Kids • HD</div>
+                </div>
+            </div>
+
+            <div class="channel-card">
+                <div class="channel-thumbnail">
+                    <img src="https://images.unsplash.com/photo-1586899028174-e7098604235c?auto=format&fit=crop&w=400&q=80" alt="Documentary">
+                    <div class="channel-overlay">
+                        <i class="fas fa-play"></i> Watch Live
+                    </div>
+                    <div class="channel-badge">4K</div>
+                </div>
+                <div class="channel-info">
+                    <div class="channel-name">Discovery HD</div>
+                    <div class="channel-category">Documentary • 4K</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Section -->
+    <section class="featured" id="movies">
+        <div class="featured-grid">
+            <div class="featured-content">
+                <h2>Premium Movies & Series<br>In Stunning 4K HDR</h2>
+                <ul class="featured-list">
+                    <li><i class="fas fa-check-circle"></i> 80,000+ On-Demand Titles</li>
+                    <li><i class="fas fa-check-circle"></i> New Releases Every Week</li>
+                    <li><i class="fas fa-check-circle"></i> Multi-Language Subtitles</li>
+                    <li><i class="fas fa-check-circle"></i> Download & Watch Offline</li>
+                </ul>
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-film"></i> Explore Library
+                </a>
+            </div>
+            <div class="featured-image">
+                <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&w=800&q=80" alt="Featured Content">
+                <div class="play-button" onclick="openModal()">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h2 class="section-title">Simple, <span>Transparent</span> Pricing</h2>
+            <p style="color: var(--text-gray);">Choose the plan that fits your needs</p>
+        </div>
+
+        <div class="pricing-grid">
+            <!-- Basic Plan -->
+            <div class="pricing-card">
+                <div class="pricing-icon">
+                    <i class="fas fa-tv"></i>
+                </div>
+                <div class="pricing-name">Basic</div>
+                <div class="pricing-price">
+                    $9.99 <span>/mo</span>
+                </div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> 5,000+ Live Channels</li>
+                    <li><i class="fas fa-check"></i> 20,000+ Movies & Series</li>
+                    <li><i class="fas fa-check"></i> 1 Connection</li>
+                    <li><i class="fas fa-check"></i> HD Quality</li>
+                    <li><i class="fas fa-check"></i> 24/7 Support</li>
+                </ul>
+                <button class="pricing-btn">Get Started</button>
+            </div>
+
+            <!-- Premium Plan -->
+            <div class="pricing-card popular">
+                <div class="pricing-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="pricing-name">Premium</div>
+                <div class="pricing-price">
+                    $19.99 <span>/mo</span>
+                </div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> 20,000+ Live Channels</li>
+                    <li><i class="fas fa-check"></i> 80,000+ Movies & Series</li>
+                    <li><i class="fas fa-check"></i> 4 Connections</li>
+                    <li><i class="fas fa-check"></i> 4K Ultra HD</li>
+                    <li><i class="fas fa-check"></i> Premium Sports</li>
+                    <li><i class="fas fa-check"></i> Download Available</li>
+                </ul>
+                <button class="pricing-btn">Get Started</button>
+            </div>
+
+            <!-- Family Plan -->
+            <div class="pricing-card">
+                <div class="pricing-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="pricing-name">Family</div>
+                <div class="pricing-price">
+                    $29.99 <span>/mo</span>
+                </div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> 20,000+ Live Channels</li>
+                    <li><i class="fas fa-check"></i> 80,000+ Movies & Series</li>
+                    <li><i class="fas fa-check"></i> 6 Connections</li>
+                    <li><i class="fas fa-check"></i> 4K Ultra HD</li>
+                    <li><i class="fas fa-check"></i> Parental Controls</li>
+                    <li><i class="fas fa-check"></i> Multi-Profile Support</li>
+                </ul>
+                <button class="pricing-btn">Get Started</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h2 class="section-title">What Our <span>Customers</span> Say</h2>
+        </div>
+
+        <div class="testimonials-slider">
+            <!-- Testimonial 1 -->
+            <div class="testimonial-card">
+                <div class="testimonial-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">"Best IPTV service I've ever used! The 4K quality is amazing and no buffering at all. Highly recommended!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">JD</div>
+                    <div class="author-info">
+                        <h4>John Doe</h4>
+                        <p>Premium User</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div class="testimonial-card">
+                <div class="testimonial-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">"Incredible channel selection! I get all my favorite sports channels from around the world. Worth every penny!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MS</div>
+                    <div class="author-info">
+                        <h4>Mike Smith</h4>
+                        <p>Sports Fan</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div class="testimonial-card">
+                <div class="testimonial-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">"The movie library is massive! New releases every week and the 4K quality is spectacular. Great service!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">EJ</div>
+                    <div class="author-info">
+                        <h4>Emma Jones</h4>
+                        <p>Movie Buff</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 4 -->
+            <div class="testimonial-card">
+                <div class="testimonial-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="testimonial-text">"Perfect for our family! We can watch different shows on different devices. Parental controls work great!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">RB</div>
+                    <div class="author-info">
+                        <h4>Rachel Brown</h4>
+                        <p>Family Plan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Devices Section -->
+    <section class="devices">
+        <h2 class="section-title">Watch on <span>All Devices</span></h2>
+        <p style="color: var(--text-gray); margin-bottom: 2rem;">Stream on your favorite devices anytime, anywhere</p>
+        
+        <div class="devices-grid">
+            <div class="device-item">
+                <div class="device-icon">
+                    <i class="fas fa-tv"></i>
+                </div>
+                <div class="device-name">Smart TV</div>
+                <div class="device-desc">Samsung, LG, Sony</div>
+            </div>
+            <div class="device-item">
+                <div class="device-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <div class="device-name">Mobile</div>
+                <div class="device-desc">iOS & Android</div>
+            </div>
+            <div class="device-item">
+                <div class="device-icon">
+                    <i class="fas fa-tablet-alt"></i>
+                </div>
+                <div class="device-name">Tablet</div>
+                <div class="device-desc">iPad & Android</div>
+            </div>
+            <div class="device-item">
+                <div class="device-icon">
+                    <i class="fas fa-laptop"></i>
+                </div>
+                <div class="device-name">Laptop</div>
+                <div class="device-desc">Windows & Mac</div>
+            </div>
+            <div class="device-item">
+                <div class="device-icon">
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                <div class="device-name">Gaming</div>
+                <div class="device-desc">PS5, Xbox, Switch</div>
+            </div>
+            <div class="device-item">
+                <div class="device-icon">
+                    <i class="fas fa-stream"></i>
+                </div>
+                <div class="device-name">Streaming</div>
+                <div class="device-desc">Firestick, Roku</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h3>InferLoom StreamX</h3>
+                <p style="color: var(--text-gray); margin-bottom: 1rem;">Premium IPTV service with thousands of channels and on-demand content.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-telegram"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#channels">Channels</a></li>
+                    <li><a href="#movies">Movies</a></li>
+                    <li><a href="#series">Series</a></li>
+                    <li><a href="#sports">Sports</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Payment Methods</a></li>
+                    <li><a href="#">Refund Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Download</h3>
+                <ul>
+                    <li><a href="#"><i class="fab fa-apple"></i> iOS App</a></li>
+                    <li><a href="#"><i class="fab fa-android"></i> Android App</a></li>
+                    <li><a href="#"><i class="fab fa-windows"></i> Windows App</a></li>
+                    <li><a href="#"><i class="fab fa-amazon"></i> Firestick</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 InferLoom StreamX. All rights reserved. No privacy policy required - we respect your privacy by not collecting any data.</p>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="modal-video">
+                <i class="fas fa-play-circle" style="font-size: 5rem; color: var(--primary);"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem;">Now Playing: Featured Content</h3>
+            <p style="color: var(--text-gray);">Experience the best of InferLoom StreamX in stunning 4K quality.</p>
+        </div>
+    </div>
+
+    <script>
+        // Loading Screen
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 2000);
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Modal Functions
+        function openModal() {
+            document.getElementById('videoModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('videoModal').classList.remove('show');
+        }
+
+        // Close modal with ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Tab Switching
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                // Here you would typically filter channels
+            });
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Channel Card Click
+        document.querySelectorAll('.channel-card').forEach(card => {
+            card.addEventListener('click', function() {
+                openModal();
+            });
+        });
+
+        // Pricing Button Click
+        document.querySelectorAll('.pricing-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('Thank you for your interest! Our payment system is being set up.');
+            });
+        });
+
+        // Navbar CTA Button
+        document.querySelector('.nav-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Welcome! Please select a plan to get started.');
+        });
+
+        // Mobile Menu (simplified)
+        document.querySelector('.mobile-menu').addEventListener('click', function() {
+            alert('Mobile menu would open here - responsive navigation');
+        });
+
+        // Testimonials Auto-scroll
+        const slider = document.querySelector('.testimonials-slider');
+        let scrollAmount = 0;
+        const scrollStep = 2;
+
+        function autoScrollTestimonials() {
+            if (slider) {
+                scrollAmount += scrollStep;
+                if (scrollAmount >= slider.scrollWidth - slider.clientWidth) {
+                    scrollAmount = 0;
+                }
+                slider.scrollTo({
+                    left: scrollAmount,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Auto-scroll every 3 seconds (optional)
+        // setInterval(autoScrollTestimonials, 3000);
+
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.pricing-card, .channel-card, .featured-content').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+
+        // No privacy policy notice in console (keeping it clean)
+        console.log('Welcome to InferLoom StreamX - Your Premium IPTV Service');
+        console.log('Enjoy unlimited entertainment without any tracking!');
+    </script>
+</body>
+</html>
